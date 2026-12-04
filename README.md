@@ -114,6 +114,80 @@ For all examples, omit the `env` object or individual variables when not needed.
 
 Document frontmatter includes `title`, `created`, `tags`, `known_anchors`, and `seminal_papers`. Concept anchors are rendered as Obsidian `[[wikilinks]]`. Each section has outer `SECTION` markers and inner `MANAGED` markers containing a SHA-256 checksum. Put human annotations inside the section but outside `MANAGED`; patches preserve those annotations. If generated content inside a managed block was edited, the update refuses to overwrite it and asks for conflict resolution. The first patch of a legacy section without managed markers preserves all old content and appends a new generated block.
 
+## Worked example: from GRPO to agentic credit assignment | 使用示例
+
+Try this prompt in your MCP client (some clients prefix the tool name with the configured server name):
+
+```text
+请调用 `conceptbridge-gather_research_context` 工具。
+
+参数：
+- unknown_concept: "GiGPO, SPIRAL, SWEET-RL, C3"
+- known_concepts: ["GRPO, Credit Assignment"]
+
+请检索并整理：
+1. 本地知识库中与 Monte Carlo planning 相关的笔记。
+2. GiGPO 与 GRPO 的知识联系, Credit Assignment 和 C3。
+3. 从 GRPO, Credit Assignment 学习 GiGPO, SPIRAL, SWEET-RL, C3 需要补充的核心概念。
+
+请区分名称相近的两种 C3/C^3 方法。生成带因果/演进连线及不同锚点样式的 Mermaid `flowchart TD`，并保留每篇论文的标题、作者、年份和 DOI。请将笔记保存为 `GiGPO-SPIRAL-SWEET-RL-C3-lineage.md` 后再回复。
+```
+
+The following diagram is an evidence-informed example of the kind of learning path the prompt requests. Its links describe conceptual relationships for orientation; they are not claims that each paper directly cites or derives from another. Local-note matches depend on the user's configured Wiki.
+
+```mermaid
+flowchart TD
+    accTitle: GRPO to Agentic Credit Assignment
+    accDescr: A learning path from GRPO and credit assignment foundations to four multi-turn and multi-agent methods, with a separate node for each distinct C3 method.
+
+    prereq["Prerequisites: returns, policy gradients, MDPs"]
+    mc["Local anchor: Monte Carlo planning"]
+    grpo["GRPO: group-relative outcome advantages<br/>DeepSeekMath [1]"]
+    credit["Credit assignment:<br/>which decision caused the return?"]
+    gigpo["GiGPO: episode groups +<br/>anchor-state groups [2]"]
+    spiral["SPIRAL: multi-turn zero-sum<br/>self-play [3]"]
+    sweet["SWEET-RL: critic with<br/>training-time information [4]"]
+    c3_conf["C^3: confidence-guided<br/>credit correction [5]"]
+    c3_cf["C3: counterfactual continuation<br/>for shared-trace agent teams [6]"]
+    new_concepts["New concepts to learn:<br/>state matching, critics, Markov games,<br/>confidence calibration, counterfactuals"]
+
+    prereq --"grounds return estimation and advantage comparisons"--> grpo
+    mc -.->|local planning notes may add background| prereq
+    grpo --"trajectory-level outcomes leave within-episode decisions under-credited"--> credit
+    grpo --"repeated states enable finer action comparisons"--> gigpo
+    credit --"multi-agent roles change how outcomes are attributed"--> spiral
+    credit --"learned step values provide denser supervision"--> sweet
+    grpo --"undesirable spans can receive positive local credit"--> c3_conf
+    credit --"message value can be estimated by changing it and continuing the trace"--> c3_cf
+    gigpo --"requires state equivalence and anchor matching"--> new_concepts
+    spiral --"requires game theory, roles, and opponent adaptation"--> new_concepts
+    sweet --"requires critic learning and train/deployment information boundaries"--> new_concepts
+    c3_conf --"requires process-span labels and confidence calibration"--> new_concepts
+    c3_cf --"requires interventions and Monte Carlo variance reasoning"--> new_concepts
+
+    classDef known fill:#dbeafe,stroke:#2563eb,color:#1e3a5f,stroke-width:2px
+    classDef bridge fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef new_method fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+    classDef next fill:#f3e8ff,stroke:#9333ea,color:#581c87,stroke-width:2px
+    class prereq,mc,grpo,credit known
+    class gigpo,spiral,sweet bridge
+    class c3_conf,c3_cf new_method
+    class new_concepts next
+```
+
+### References shown in the example | 示例文献
+
+The author lists below follow the arXiv records; each DOI is the arXiv/DataCite DOI shown by that record. The two C3 names refer to different papers and methods.
+
+| # | Paper title | Authors | Year | DOI |
+|---|---|---|---:|---|
+| 1 | [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) | Zhihong Shao, Peiyi Wang, Qihao Zhu, Runxin Xu, Junxiao Song, Xiao Bi, Haowei Zhang, Mingchuan Zhang, Y.K. Li, Y. Wu, Daya Guo | 2024 | [10.48550/arXiv.2402.03300](https://doi.org/10.48550/arXiv.2402.03300) |
+| 2 | [Group-in-Group Policy Optimization for LLM Agent Training](https://arxiv.org/abs/2505.10978) | Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An | 2025 | [10.48550/arXiv.2505.10978](https://doi.org/10.48550/arXiv.2505.10978) |
+| 3 | [SPIRAL: Self-Play on Zero-Sum Games Incentivizes Reasoning via Multi-Agent Multi-Turn Reinforcement Learning](https://arxiv.org/abs/2506.24119) | Bo Liu, Leon Guertler, Simon Yu, Zichen Liu, Penghui Qi, Daniel Balcells, Mickel Liu, Cheston Tan, Weiyan Shi, Min Lin, Wee Sun Lee, Natasha Jaques | 2025 preprint; ICLR 2026 | [10.48550/arXiv.2506.24119](https://doi.org/10.48550/arXiv.2506.24119) |
+| 4 | [SWEET-RL: Training Multi-Turn LLM Agents on Collaborative Reasoning Tasks](https://arxiv.org/abs/2503.15478) | Yifei Zhou, Song Jiang, Yuandong Tian, Jason Weston, Sergey Levine, Sainbayar Sukhbaatar, Xian Li | 2025 | [10.48550/arXiv.2503.15478](https://doi.org/10.48550/arXiv.2503.15478) |
+| 5 | [C3: Rethinking Process Supervision via Confidence-Guided Credit Correction in Multi-Turn Reinforcement Learning](https://arxiv.org/abs/2610.19695) | Ai Jian, Haoran Pan, Eryu Guo, Haojin Yang, Jinghan He, Xiaoyun Zhang, Jiangbo Pei, Peiyu Liu | 2026 | [10.48550/arXiv.2610.19695](https://doi.org/10.48550/arXiv.2610.19695) |
+| 6 | [The Trace Is the State: Exact Credit Assignment for LLM Agent Teams](https://arxiv.org/abs/2603.06859) | Yanjun Chen, Yirong Sun, Hanlin Wang, Jinghan Wang, Xinming Zhang, Xiaoyu Shen, Wenjie Li, Wei Zhang | 2026 | [10.48550/arXiv.2603.06859](https://doi.org/10.48550/arXiv.2603.06859) |
+
 ## Zotero + Obsidian + LLM Wiki | 生态联动
 
 ConceptBridge can act as an incremental knowledge-hub compiler in an existing local research workflow, but does not depend on that ecosystem. Zotero remains your reference manager; export or sync bibliographic records and notes into Markdown files under the Wiki root if you want those records included in local matching. ConceptBridge does not ingest Zotero's database, attachments, or PDFs itself.
